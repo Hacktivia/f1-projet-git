@@ -1,0 +1,8 @@
+/* style.css */
+
+/* Animation de transition pour la FAQ */
+.faq-content {
+    transition: max-height 0.3s ease-out, padding 0.3s ease-out; 
+    max-height: 0; /* Commence fermé */
+    overflow: hidden; 
+}

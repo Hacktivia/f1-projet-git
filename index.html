@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Tickets - Billetterie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css"> 
+    
+    <style>
+        /* Styles personnalisés (à placer dans style.css ou ici) */
+        @font-face {
+            font-family: 'F1-Bold';
+            src: url('fonts/F1-Bold.woff2') format('woff2'); 
+            font-weight: bold;
+        }
+        .f1-font {
+            font-family: 'F1-Bold', sans-serif;
+        }
+        /* Masquer les sections non actives */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .page-section.active {
+            display: block;
+            opacity: 1;
+        }
+        /* Style pour les FAQ */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        /* Style pour les animations du modal */
+        .modal-container {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* Barre de progression des étapes de paiement */
+        #checkout-steps {
+            position: relative;
+        }
+        #checkout-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background-color: #4a4a4a;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        .step-item {
+            z-index: 10;
+        }
+        .step-circle {
+            transition: background-color 0.3s;
+        }
+        .step-name {
+            transition: color 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+
+    <header class="bg-[#111] shadow-lg sticky top-0 z-50 border-b-4 border-red-600">
+        <div class="container mx-auto max-w-7xl px-4 py-4 flex justify-between items-center">
+            <div class="text-3xl font-black text-red-600 f1-font">
+                F1<span class="text-white">Tickets</span>
+            </div>
+            
+            <nav class="hidden md:flex space-x-6">
+                <a href="#accueil" data-target="accueil" class="nav-link text-white hover:text-red-500 transition-colors f1-font">Accueil</a>
+                <a href="#billeterie" data-target="billeterie" class="nav-link text-white hover:text-red-500 transition-colors f1-font active text-red-500">Billetterie</a>
+                <a href="#calendrier" data-target="calendrier" class="nav-link text-white hover:text-red-500 transition-colors f1-font">Calendrier</a>
+                <a href="#faq" data-target="faq" class="nav-link text-white hover:text-red-500 transition-colors f1-font">FAQ</a>
+            </nav>
+            
+            <button id="menu-toggle" class="text-3xl text-white md:hidden">☰</button>
+        </div>
+    </header>
+    
+    <div id="mobile-menu" class="fixed top-16 left-0 right-0 h-screen bg-[#111] z-40 transform -translate-y-full opacity-0 transition-all duration-300 md:hidden">
+        <nav class="flex flex-col items-center pt-10 space-y-6">
+            <a href="#accueil" data-target="accueil" class="mobile-nav-link text-white text-xl hover:text-red-500 transition-colors f1-font">Accueil</a>
+            <a href="#billeterie" data-target="billeterie" class="mobile-nav-link text-white text-xl hover:text-red-500 transition-colors f1-font">Billetterie</a>
+            <a href="#calendrier" data-target="calendrier" class="mobile-nav-link text-white text-xl hover:text-red-500 transition-colors f1-font">Calendrier</a>
+            <a href="#faq" data-target="faq" class="mobile-nav-link text-white text-xl hover:text-red-500 transition-colors f1-font">FAQ</a>
+        </nav>
+    </div>
+
+    <main class="container mx-auto max-w-7xl px-4 py-12">
+        
+        <section id="accueil" class="page-section">
+            <h1 class="text-6xl font-black text-red-600 f1-font mb-8">Vivez la F1 en direct !</h1>
+            <p class="text-xl text-gray-400 max-w-3xl">Réservez vos places pour la saison 2026. Des packages standard aux accès VIP Paddock Club, trouvez le billet parfait pour chaque Grand Prix.</p>
+            <div class="mt-10 p-8 bg-[#181818] rounded-xl shadow-2xl">
+                <h2 class="text-3xl font-bold text-white mb-6 border-l-4 border-red-600 pl-3 f1-font">Offre du Moment</h2>
+                <div class="flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-8">
+                    <div class="bg-red-900/40 p-6 rounded-lg border-2 border-red-600 flex-1 text-center">
+                        <p class="text-4xl font-extrabold f1-font text-yellow-400">MONACO VIP</p>
+                        <p class="text-xl text-white mt-2">Terrasse Piscine (3 Jours)</p>
+                        <p class="text-3xl font-black text-white mt-4">à partir de 4 900 €</p>
+                        <a href="#billeterie-Monaco" data-gp-id="Monaco" class="view-gp-btn mt-6 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition-colors f1-font">
+                            VOIR L'OFFRE
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="billeterie" class="page-section">
+            <h2 class="text-4xl font-black text-red-600 f1-font mb-8 border-b border-gray-700 pb-3">Achetez vos billets par Grand Prix (24 GP)</h2>
+            <div id="billetterie-detail-container" class="mt-8">
+                </div>
+        </section>
+
+        <section id="calendrier" class="page-section">
+            <h2 class="text-4xl font-black text-red-600 f1-font mb-8 border-b border-gray-700 pb-3">Calendrier Officiel FORMULA 1 2026</h2>
+            <div id="calendrier-list-container" class="mt-8">
+                </div>
+        </section>
+
+        <section id="faq" class="page-section">
+            <h2 class="text-4xl font-black text-red-600 f1-font mb-8 border-b border-gray-700 pb-3">Questions Fréquentes</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-[#181818] rounded-xl">
+                    <button class="faq-toggle w-full flex justify-between items-center p-5 text-lg font-bold text-white hover:text-red-500 transition-colors f1-font">
+                        Quelles sont les options de billets disponibles ?
+                        <span class="text-red-600 text-2xl">+</span>
+                    </button>
+                    <div class="faq-content p-0">
+                        <p class="px-5 pb-5 text-gray-400">Nous proposons des billets pour le week-end complet (vendredi-dimanche), des billets journaliers (vendredi, samedi, dimanche), ainsi que des forfaits tribunes spécifiques et des packages VIP, incluant le célèbre Paddock Club pour une expérience de luxe inégalée.</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#181818] rounded-xl">
+                    <button class="faq-toggle w-full flex justify-between items-center p-5 text-lg font-bold text-white hover:text-red-500 transition-colors f1-font">
+                        Comment sont calculés les prix des billets ?
+                        <span class="text-red-600 text-2xl">+</span>
+                    </button>
+                    <div class="faq-content p-0">
+                        <p class="px-5 pb-5 text-gray-400">Les prix varient en fonction du Grand Prix (la demande pour Monaco ou Las Vegas est plus élevée), du type de billet (Accès Général, Tribune, VIP) et du nombre de jours couverts. Nos prix de base affichés correspondent généralement à l'accès Week-end (3 jours).</p>
+                    </div>
+                </div>
+                
+                <div class="bg-[#181818] rounded-xl">
+                    <button class="faq-toggle w-full flex justify-between items-center p-5 text-lg font-bold text-white hover:text-red-500 transition-colors f1-font">
+                        Puis-je choisir ma place exacte en tribune ?
+                        <span class="text-red-600 text-2xl">+</span>
+                    </button>
+                    <div class="faq-content p-0">
+                        <p class="px-5 pb-5 text-gray-400">Pour les forfaits Tribunes, notre système vous permet de sélectionner votre zone (par exemple, T12 au Canada ou Gold 4 à Spa). La sélection précise du siège est souvent gérée sur la page finale du prestataire officiel, mais notre modal de sélection de tribune simule cette étape.</p>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+        
+    </main>
+    
+    <footer class="bg-[#111] py-8 mt-12">
+        <div class="container mx-auto max-w-7xl px-4 text-center text-gray-400">
+            <p>&copy; 2026 F1Tickets - Tous droits réservés. | Projet de démonstration F1.</p>
+            <div class="mt-4 space-x-4">
+                <a href="#" class="hover:text-red-600">Conditions Générales</a>
+                <span class="text-gray-600">|</span>
+                <a href="#" class="hover:text-red-600">Politique de Confidentialité</a>
+            </div>
+        </div>
+    </footer>
+    
+    
+    <div id="tribune-modal" class="modal-container hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center opacity-0">
+        <div id="modal-content" class="bg-[#181818] rounded-2xl shadow-2xl w-full max-w-5xl mx-4 transform scale-95 transition-all duration-300">
+            <div class="p-6 border-b border-gray-800 flex justify-between items-start">
+                <div>
+                    <h3 id="modal-gp-title" class="text-2xl font-black text-red-600 f1-font">NOM DU GRAND PRIX</h3>
+                    <p id="modal-ticket-summary" class="text-sm text-gray-400 mt-1">Billet : <span class="font-bold text-white">Weekend Pass</span> | Prix de base : <span class="font-bold text-red-500">XXX €</span></p>
+                </div>
+                <button id="close-modal-btn" class="text-3xl text-white hover:text-red-600 transition-colors">✕</button>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="text-xl font-bold text-white mb-4 f1-font border-b border-gray-700 pb-2">Sélectionnez votre Tribune sur la Carte</h4>
+                    <div id="circuit-map-container" class="bg-white p-4 rounded-lg flex items-center justify-center min-h-[300px]">
+                        <p class="text-gray-500">Plan du circuit</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-bold text-red-600 mb-4 f1-font border-b border-gray-700 pb-2">Options de Billets</h4>
+                    <div id="tribune-list-options" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                        </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-800 text-right">
+                 <button id="close-modal-btn-bottom" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-colors f1-font">
+                    Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="checkout-modal" class="modal-container hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center opacity-0">
+        <div id="checkout-modal-content" class="bg-[#181818] rounded-2xl shadow-2xl w-full max-w-4xl mx-4 transform scale-95 transition-all duration-300">
+            <div class="p-6 border-b border-red-600 flex justify-between items-start bg-red-800/20">
+                <h3 class="text-2xl font-black text-white f1-font">RÉSERVATION DE BILLETS</h3>
+                <button id="close-checkout-btn" class="text-3xl text-white hover:text-red-600 transition-colors">✕</button>
+            </div>
+            
+            <div class="p-6">
+                <div id="checkout-steps" class="flex justify-between relative mb-8">
+                    <div class="step-item step-1 z-10 text-center">
+                        <div class="step-circle w-10 h-10 rounded-full bg-red-600 text-white font-bold flex items-center justify-center mx-auto mb-2">1</div>
+                        <p class="step-name text-sm text-red-600 f1-font">Détails de l'Acheteur</p>
+                    </div>
+                    <div class="step-item step-2 z-10 text-center">
+                        <div class="step-circle w-10 h-10 rounded-full bg-gray-700 text-white font-bold flex items-center justify-center mx-auto mb-2">2</div>
+                        <p class="step-name text-sm text-gray-500 f1-font">Paiement Sécurisé</p>
+                    </div>
+                    <div class="step-item step-3 z-10 text-center">
+                        <div class="step-circle w-10 h-10 rounded-full bg-gray-700 text-white font-bold flex items-center justify-center mx-auto mb-2">3</div>
+                        <p class="step-name text-sm text-gray-500 f1-font">Confirmation</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#111] p-4 rounded-lg mb-6 border-l-4 border-red-600">
+                    <h4 class="text-xl font-bold text-white f1-font" id="checkout-summary-title"></h4>
+                    <p class="text-sm text-gray-400" id="checkout-summary-details"></p>
+                </div>
+
+                <form id="checkout-form" class="space-y-6">
+                    
+                    <div id="checkout-step-1" class="checkout-step">
+                        <h4 class="text-xl font-bold text-red-600 f1-font border-b border-gray-700 pb-2">1. Informations de l'Acheteur</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Nom</label>
+                                <input type="text" id="checkout-nom" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Prénom</label>
+                                <input type="text" id="checkout-prenom" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Quantité</label>
+                                <input id="checkout-quantity" type="number" min="1" value="1" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Email</label>
+                                <input type="email" id="checkout-email" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Téléphone</label>
+                                <input type="tel" id="checkout-tel" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end pt-8">
+                            <button type="button" id="next-step-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-10 rounded-lg transition-colors f1-font text-lg">
+                                ÉTAPE SUIVANTE &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div id="checkout-step-2" class="checkout-step hidden">
+                        <h4 class="text-xl font-bold text-red-600 f1-font border-b border-gray-700 pb-2">2. Récapitulatif et Paiement</h4>
+                    
+                        <div class="bg-[#111] p-4 rounded-lg flex justify-between items-center f1-font mt-6">
+                            <p class="text-white text-lg">Total à Payer</p>
+                            <p class="text-red-500 text-3xl font-black" id="checkout-total-price">0 €</p>
+                        </div>
+
+                        <div class="space-y-3 p-4 bg-gray-900 rounded-lg mt-6">
+                            <label class="block text-sm font-medium text-gray-400 f1-font">Méthode de Paiement</label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center space-x-2">
+                                    <input type="radio" name="payment-method" value="visa" required class="text-red-600 focus:ring-red-600">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/1200px-Visa_Inc._logo.svg.png" alt="Visa" class="w-10">
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="radio" name="payment-method" value="mastercard" class="text-red-600 focus:ring-red-600">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/1200px-MasterCard_Logo.svg.png" alt="Mastercard" class="w-10">
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="radio" name="payment-method" value="paypal" class="text-red-600 focus:ring-red-600">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" class="w-14">
+                                </label>
+                            </div>
+
+                            <div class="pt-3">
+                                <label class="block text-sm font-medium text-gray-400 f1-font">Numéro de Carte (Simulation)</label>
+                                <input type="text" id="card-number" placeholder="XXXX XXXX XXXX XXXX" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 f1-font">Expiration</label>
+                                    <input type="text" id="card-exp" placeholder="MM/AA" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 f1-font">CVV</label>
+                                    <input type="text" id="card-cvv" placeholder="123" required class="w-full bg-[#111] border border-gray-700 rounded-lg p-3 text-white focus:ring-red-600 focus:border-red-600 mt-1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4">
+                            <button type="button" id="prev-step-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg transition-colors f1-font text-lg">
+                                &larr; PRÉCÉDENT
+                            </button>
+                            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-10 rounded-lg transition-colors f1-font text-lg">
+                                CONFIRMER ET PAYER
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
